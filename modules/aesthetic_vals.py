@@ -9,4 +9,4 @@ colours: dict[str, tuple[int,int,int]] = {
     "text": (227, 218, 160) # darkest or lightest value 
 }
 
-title: str = "note"
+TITLE: str = "note"

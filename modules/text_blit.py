@@ -22,18 +22,24 @@ def note_blit(
         chosen_surface: pygame.surface.Surface, 
         chosen_strings: list[str], 
         font: pygame.font.Font, 
-        coords: tuple[int|str, int|str], 
+        coords: list[int|str, int|str], 
         colour: tuple[int, int, int]) -> None:
     '''easier way to blit text onto surface. 
-    list of strings separated into lines, pre-formatting needed'''
+    list of strings separated into lines, pre-formatting needed.
+    also add a vertical bar at the end for the typing effect'''
 
-    coords: list[int] = [0,0] # starts from left
-    height_counter: int = 0
+    height_counter: int = coords[1]
     font_char_h = font.size("W")[1]
-    for line in chosen_strings:
-        text_img = font.render(line, True, colour)
+    for i, line in enumerate(chosen_strings):
+        if i >= len(chosen_strings)-1: # adding vertical bar
+            text_img = font.render(line+"|", True, colour)
+        else: text_img = font.render(line, True, colour)
+
+        if height_counter == 0: # if starting
+            chosen_surface.blit(text_img, (coords))
+            continue
         
         coords[1] = height_counter
         height_counter += font_char_h
 
-        chosen_surface.blit(text_img, (coords[0], coords[1]))
+        chosen_surface.blit(text_img, (coords))
