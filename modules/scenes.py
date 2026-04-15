@@ -1,3 +1,7 @@
+""" universal values used in any module, except when unneeded to avoid circular imports. 
+class methods define the scenes of the program or basically different draw functions. 
+kind of like an fsm. """
+
 import pygame
 from .text_blit import text_blit
 from . import aesthetic_vals as aes # for colours
@@ -24,45 +28,51 @@ class Values:
         self.typing: list[None | str, int] = [None, 0]
 
         # button parametres
-        self.BUTTON_H = self.BG_H/10
-        self.BUTTON_W = (self.BG_W/2) - (self.BG_W/8)
-        self.btn_margin = self.BG_W/8 # gap between button and boundary
+        self.BUTTON_H = self.BG_H//10
+        self.BUTTON_W = (self.BG_W//2) - (self.BG_W//8)
+        self.btn_margin = self.BG_W//8 # gap between button and boundary
 
-        self.basic_margin = self.btn_margin/5 # 16, for any other margin
+        self.basic_margin = self.btn_margin//5 # 16, for any other margin
 
         # font
         self.subtext_font = pygame.font.SysFont('monospace', 16)
         self.body_font = pygame.font.SysFont('monospace', 32)
         self.heading_font = pygame.font.SysFont('monospace', 92, True)
 
-        # write in note_write_draw.field
-        self.REPEAT_KEY_PAUSE = self.fps/4
+        # write in note_write_update.self.field
+        self.field = pygame.surface.Surface((self.BG_W //1.5, self.BG_H //2.5))
+        self.coords_field: tuple[int, int] = (self.BG_W - self.field.get_width()) //2, (self.BG_H - self.field.get_height()) //3
+        self.REPEAT_KEY_PAUSE = self.fps//4
         self.typed_out = [""] # strings separated by lines
         self.pressed_keys = pygame.key.get_pressed()
         self.eventkeys: int | None = None # from event.key over event.unicode
-        self.curr_note: str | None = None
+        self.curr_note: str = "" # .txt externally appended
 
-    def intro_draw(self) -> tuple[dict[str, tuple[int,int]], dict[str, pygame.surface.Surface]]:
-        ''' draw three buttons for the three menus, and a heading with the .exe title. '''
+    def add_tuples(self, fir_tuple, sec_tuple) -> tuple[int, ...]:
+        ''' tuple comprehension for combining two tuples for coords. args must be same len() '''
+        return tuple(i+j for i, j in zip(fir_tuple, sec_tuple))
+
+    def intro_update(self) -> tuple[dict[str, tuple[int,int]], dict[str, pygame.surface.Surface]]:
+        ''' draw three buttons for the three menus, and a heading with the .exe title '''
 
         self.bg.fill((aes.colours["60%"])) # reset bg b4 adding content
         text_blit( # add credit js to intro section
             self.bg, "@ CodesMaha / MahaCodes", self.subtext_font, 
-            ["center", (self.BG_H - self.subtext_font.get_height()) - (self.basic_margin/2)], 
+            ["center", (self.BG_H - self.subtext_font.get_height()) - (self.basic_margin//2)], 
             aes.colours["30%"] # secondary has no account for readability, unlike text
         )
 
         # add title to title screen
-        text_blit(self.bg, aes.TITLE, self.heading_font, ("center", (self.BG_H/5)), aes.colours["10%"])
+        text_blit(self.bg, aes.TITLE, self.heading_font, ("center", (self.BG_H//5)), aes.colours["10%"])
 
         # the keys here are passed to curr_scene. the j val later is used for the gui
         buttons: dict[str, pygame.Surface] = {"note_write": None, "note_read": None, "settings": None}
         btn_labels = list(buttons.keys())
 
         btn_positions: dict[str, tuple[int, int]] = {
-            btn_labels[0]: (self.btn_margin+ (self.BG_W/4 - self.BUTTON_W)/2, (2* self.BG_H/4) - (self.BUTTON_H/2)),
-            btn_labels[1]: (self.btn_margin+ self.BG_W/2 + (self.BG_W/4 - self.BUTTON_W)/2, (2* self.BG_H/4) - (self.BUTTON_H/2)),
-            btn_labels[2]: ((self.BG_W - self.BUTTON_W)/2, (2.5* self.BG_H/4))
+            btn_labels[0]: (self.btn_margin+ (self.BG_W//4 - self.BUTTON_W)//2, (2* self.BG_H//4) - (self.BUTTON_H//2)),
+            btn_labels[1]: (self.btn_margin+ self.BG_W//2 + (self.BG_W//4 - self.BUTTON_W)//2, (2* self.BG_H//4) - (self.BUTTON_H//2)),
+            btn_labels[2]: ((self.BG_W - self.BUTTON_W)//2, (2.5* self.BG_H//4))
         }
 
         for label, j in zip(btn_labels, ["write note", "read note", "settings"]):
@@ -78,21 +88,21 @@ class Values:
         
         return btn_positions, buttons
 
-    def note_write_draw(self) -> tuple[dict[str, tuple[int,int]], dict[str, pygame.surface.Surface]]:
+    def note_write_update(self) -> tuple[dict[str, tuple[int,int]], dict[str, pygame.surface.Surface]]:
         '''
-        include writing field. max char per line: 16. newlines will be added automatically.
+        include writing self.field. max char per line: 16. newlines will be added automatically.
         three buttons: delete note, save note, open note
         '''
         # TODO: add three buttons. also use tkinter for "open note" button 
 
         # initialize surfaces
-        self.bg.fill((aes.colours["60%"])) # main col for field
-        field = pygame.surface.Surface((self.BG_W //1.5, self.BG_H //2.5))
-        field.fill((aes.colours["30%"]))
+        self.bg.fill((aes.colours["60%"])) # main col for self.field
+        self.field = pygame.surface.Surface((self.BG_W //1.5, self.BG_H //2.5))
+        self.field.fill((aes.colours["30%"]))
 
             # handle typing
-        max_char = (field.get_width() // (self.body_font.size('W')[0])) -1 # max chars per line
-        max_lines = field.get_height() // (self.body_font.size('W')[1])
+        max_char = (self.field.get_width() // (self.body_font.size('W')[0])) -1 # max chars per line
+        max_lines = self.field.get_height() // (self.body_font.size('W')[1])
 
         if (self.pressed_keys[pygame.K_BACKSPACE]):
             if (self.typed_out[-1]) and ((self.typing[1] == 0) or (self.typing[1] > self.REPEAT_KEY_PAUSE)):
@@ -122,18 +132,18 @@ class Values:
 
             self.typed_out.append(last_word_sep[1])
 
-        # blit the lines onto field
-        text_blit(field, self.typed_out, self.body_font, [self.basic_margin,self.basic_margin/2], aes.colours["text"])
-        self.bg.blit(field, ((self.BG_W - field.get_width()) //2, (self.BG_H - field.get_height()) //3))
+        # blit the lines onto self.field
+        text_blit(self.field, self.typed_out, self.body_font, [self.basic_margin,self.basic_margin//2], aes.colours["text"])
+        self.bg.blit(self.field, self.coords_field)
 
             # handle a save button
         buttons: dict[str, pygame.Surface] = {"save": None, "del": None, "open": None}
         btn_labels = list(buttons.keys())
 
         btn_positions: dict[str, tuple[int, int]] = { # left to right
-            btn_labels[0]: ((self.BG_W - field.get_width())/2, (2.5* self.BG_H/4)),
-            btn_labels[1]: ((self.BG_W/2) - (self.BUTTON_W/4), (2.5* self.BG_H/4)),
-            btn_labels[2]: (field.get_width() - (self.BUTTON_W/2) + (self.BG_W - field.get_width())/2, (2.5* self.BG_H/4))
+            btn_labels[0]: ((self.BG_W - self.field.get_width())//2, (2.5* self.BG_H//4)),
+            btn_labels[1]: ((self.BG_W//2) - (self.BUTTON_W//4), (2.5* self.BG_H//4)),
+            btn_labels[2]: (self.field.get_width() - (self.BUTTON_W//2) + (self.BG_W - self.field.get_width())//2, (2.5* self.BG_H//4))
         }
 
         for label in btn_labels: # no need to zip since gui and in-code labels are identical
@@ -147,21 +157,28 @@ class Values:
         # set calcs as according to screen, not js bg
         for label, val in btn_positions.items():
             btn_positions[label] = (val[0] +self.bg_coords[0]), (val[1] +self.bg_coords[1])
+        else: # TODO: modify_notes.ask_rename_file + transparency
+            label = "rename"
+            buttons[label] = pygame.surface.Surface((self.field.get_width(), self.BUTTON_H//2))
+            buttons[label].fill(aes.colours["60%"]) # TODO: transparency?
+            text_blit(buttons[label], self.curr_note, self.subtext_font, [0, "center"], aes.colours["text"])
+            btn_positions[label] = self.coords_field[0], self.coords_field[1] - buttons[label].get_height()
+            self.bg.blit(buttons[label], btn_positions[label])
         
         return btn_positions, buttons
 
     # TODO: work on the other menus
-    def note_read_draw(self) -> None:
+    def note_read_update(self) -> None:
         self.bg.fill((aes.colours["60%"])) # reset
         text_blit(self.bg, "nothing here", self.body_font, ("center", "center"), aes.colours["text"])
-    def settings_draw(self) -> None:
+    def settings_update(self) -> None:
         self.bg.fill((aes.colours["60%"])) # reset
         text_blit(self.bg, "nothing here 2", self.body_font, ("center", "center"), aes.colours["text"])
 v = Values()
 
-scenes: dict[str,] = { # when accessed: scenes[curr_scene]
-    "intro": v.intro_draw, # intro is always at start
-    "note_write": v.note_write_draw,
-    "note_read": v.note_read_draw,
-    "settings": v.settings_draw
+scenes: dict[str,] = { # when accessed: scenes[v.curr_scene]
+    "intro": v.intro_update, # intro is always at start
+    "note_write": v.note_write_update,
+    "note_read": v.note_read_update,
+    "settings": v.settings_update
 }
