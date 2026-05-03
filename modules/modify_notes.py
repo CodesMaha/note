@@ -49,10 +49,9 @@ def ask_rename_file(filename, content) -> str:
     if not new_filename.strip(): return filename # empty string
 
     invalid_chars = ["\\", "/", "*", "?", '"', "<", ">", "|"]
-    for char in invalid_chars: # check for chars that cannot be used
-        if char in new_filename: 
-            showwarning(title="invalid filename", message=f"filename cannot contain: \n{' '.join(invalid_chars)}") 
-            return filename # break loop
+    if any(char in new_filename for char in invalid_chars): # check for chars that cannot be used
+        showwarning(title="invalid filename", message=f"filename cannot contain: \n{' '.join(invalid_chars)}") 
+        return filename # break loop
     else:
         # save before to avoid windows filenotfound
         rewrite_file(f"{notes_root}{filename}.txt", content)

@@ -48,9 +48,9 @@ class Values:
         self.eventkeys: int | None = None # from event.key over event.unicode
         self.curr_note: str = "" # .txt externally appended
 
-    def add_tuples(self, fir_tuple, sec_tuple) -> tuple[int, ...]:
-        ''' tuple comprehension for combining two tuples for coords. args must be same len() '''
-        return tuple(i+j for i, j in zip(fir_tuple, sec_tuple))
+    def add_tuples(*args) -> tuple[int]:
+        ''' tuple comprehension for combining tuples '''
+        return tuple(sum(vals) for vals in zip(*args))
 
     def intro_update(self) -> tuple[dict[str, tuple[int,int]], dict[str, pygame.surface.Surface]]:
         ''' draw three buttons for the three menus, and a heading with the .exe title '''
@@ -84,7 +84,7 @@ class Values:
         
         # just for later calculation; get positions as according to screen
         for label, j in btn_positions.items():
-            btn_positions[label] = (j[0] +self.bg_coords[0]), (j[1] +self.bg_coords[1])
+            btn_positions[label] = self.add_tuples(j, self.bg_coords)
         
         return btn_positions, buttons
 
@@ -156,14 +156,14 @@ class Values:
         
         # set calcs as according to screen, not js bg
         for label, val in btn_positions.items():
-            btn_positions[label] = (val[0] +self.bg_coords[0]), (val[1] +self.bg_coords[1])
-        else: # TODO: modify_notes.ask_rename_file + transparency
-            label = "rename"
-            buttons[label] = pygame.surface.Surface((self.field.get_width(), self.BUTTON_H//2))
-            buttons[label].fill(aes.colours["60%"]) # TODO: transparency?
-            text_blit(buttons[label], self.curr_note, self.subtext_font, [0, "center"], aes.colours["text"])
-            btn_positions[label] = self.coords_field[0], self.coords_field[1] - buttons[label].get_height()
-            self.bg.blit(buttons[label], btn_positions[label])
+            btn_positions[label] = self.add_tuples(val, self.bg_coords)
+        # TODO: modify_notes.ask_rename_file + transparency
+        label = "rename"
+        buttons[label] = pygame.surface.Surface((self.field.get_width(), self.BUTTON_H//2))
+        buttons[label].fill(aes.colours["60%"]) # TODO: transparency?
+        text_blit(buttons[label], self.curr_note, self.subtext_font, [0, "center"], aes.colours["text"])
+        btn_positions[label] = self.coords_field[0], self.coords_field[1] - buttons[label].get_height()
+        self.bg.blit(buttons[label], btn_positions[label])
         
         return btn_positions, buttons
 
@@ -171,9 +171,11 @@ class Values:
     def note_read_update(self) -> None:
         self.bg.fill((aes.colours["60%"])) # reset
         text_blit(self.bg, "nothing here", self.body_font, ("center", "center"), aes.colours["text"])
+        return {}, {} # return nothing since no btns
     def settings_update(self) -> None:
         self.bg.fill((aes.colours["60%"])) # reset
         text_blit(self.bg, "nothing here 2", self.body_font, ("center", "center"), aes.colours["text"])
+        return {}, {}
 v = Values()
 
 scenes: dict[str,] = { # when accessed: scenes[v.curr_scene]

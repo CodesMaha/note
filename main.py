@@ -30,14 +30,12 @@ running = True
 while running:
     clock.tick(v.fps)
 
+    events_lst = pygame.event.get()
     v.pressed_keys = pygame.key.get_pressed() # retrieve keys for non-events
 
     # updating screen
     screen.blit(v.bg, (v.bg_coords))
-    if curr_scene in ("intro", "note_write"): # TODO: buttons for the other menus
-        b.btn_pos, b.btn_names_obs = scenes[curr_scene]()
-    else:
-        scenes[curr_scene]()
+    b.btn_pos, b.btn_names_obs = scenes[curr_scene]()
 
     if curr_scene != "intro": # notify user of basic mechanic
         text_blit(v.bg, "press esc to move back", v.subtext_font, ("center", v.basic_margin), aes.colours["30%"])
@@ -49,7 +47,6 @@ while running:
         pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_IBEAM)
     else: pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_ARROW)
 
-    events_lst = pygame.event.get()
     for event in events_lst:
         # basic events
         if event.type == pygame.QUIT:
@@ -65,7 +62,9 @@ while running:
         # btns, btn_pos return statements used here
         if (curr_scene in ("intro", "note_write")) and (event.type == pygame.MOUSEBUTTONUP):
             for label in b.clicked:
-                if curr_scene == "intro": curr_scene = label # move to whichever menu clicked on
+                if curr_scene == "intro": 
+                    curr_scene = label # move to whichever menu clicked on
+                    b.clicked = [] # reset for the next scene
 
                 elif label == "save": 
                     rewrite_file(f"{notes_root}{v.curr_note}.txt", v.typed_out)
@@ -73,9 +72,10 @@ while running:
                     ask_user = open_and_file("read", v.curr_note)
                     if ask_user == v.curr_note: break # means errorneous return
                     v.curr_note = ask_user.removesuffix(".txt") # .txt always added externally
-                    with open(f"{notes_root}{ask_user}", "r") as f: v.typed_out = f.read().splitlines()
+                    with open(f"{notes_root}{ask_user}", "r", encoding="utf-8") as f: v.typed_out = f.read().splitlines()
+                    if not v.typed_out: v.typed_out = [""] # for if file is empty
                 elif label == "del":
-                    open_and_file("delete")
+                    open_and_file("delete", v.curr_note)
                 elif label == "rename": # save then rename
                     v.curr_note = ask_rename_file(v.curr_note, v.typed_out)
 
