@@ -3,8 +3,8 @@ class methods define the scenes of the program or basically different draw funct
 kind of like an fsm. """
 
 import pygame
-from .text_blit import text_blit
-from . import aesthetic_vals as aes # for colours
+from utils.text_blit import text_blit
+import assets.aesthetic_vals as aes # for colours
 
 pygame.init() # initialize for class
 
@@ -48,7 +48,7 @@ class Values:
         self.eventkeys: int | None = None # from event.key over event.unicode
         self.curr_note: str = "" # .txt externally appended
 
-    def add_tuples(*args) -> tuple[int]:
+    def add_tuples(self, *args) -> tuple[int]:
         ''' tuple comprehension for combining tuples '''
         return tuple(sum(vals) for vals in zip(*args))
 
@@ -178,7 +178,7 @@ class Values:
         return {}, {}
 v = Values()
 
-scenes: dict[str,] = { # when accessed: scenes[v.curr_scene]
+d_scenes: dict[str,] = { # when accessed: scenes[v.curr_scene]
     "intro": v.intro_update, # intro is always at start
     "note_write": v.note_write_update,
     "note_read": v.note_read_update,

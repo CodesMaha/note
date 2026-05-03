@@ -1,16 +1,16 @@
 import pygame
 from sys import exit as sys_exit
-from modules import aesthetic_vals as aes
-from modules.scenes import scenes, v
-from modules.button_logic import b
-from modules.text_blit import text_blit
-from modules.modify_notes import *
+from assets import aesthetic_vals as aes
+from scenes.all_scenes import d_scenes, v
+from utils.button_logic import b
+from utils.text_blit import text_blit
+from utils.modify_notes import *
 
 # initialization of objs
 pygame.init()
 
 # modules
-curr_scene = "intro" # in scenes.keys()
+curr_scene = "intro" # in d_scenes.keys()
 v.curr_note = label_note_w_date() # TODO: fix the confusion with adding .txt
 
 # basic
@@ -35,7 +35,7 @@ while running:
 
     # updating screen
     screen.blit(v.bg, (v.bg_coords))
-    b.btn_pos, b.btn_names_obs = scenes[curr_scene]()
+    b.btn_pos, b.btn_names_obs = d_scenes[curr_scene]()
 
     if curr_scene != "intro": # notify user of basic mechanic
         text_blit(v.bg, "press esc to move back", v.subtext_font, ("center", v.basic_margin), aes.colours["30%"])
