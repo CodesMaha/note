@@ -48,7 +48,7 @@ class Values:
         self.eventkeys: int | None = None # from event.key over event.unicode
         self.curr_note: str = "" # .txt externally appended
 
-    def add_tuples(*args) -> tuple[int]:
+    def add_tuples(self, *args) -> tuple[int]:
         ''' tuple comprehension for combining tuples '''
         return tuple(sum(vals) for vals in zip(*args))
 
