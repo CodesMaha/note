@@ -1,3 +1,5 @@
+""" constants that decide looks e.g. colour or dimensions"""
+
 # TODO: decide colours for light and dark mode after scenes.settings_draw
 # TODO: make buttons change colour when hovered over? to colours["interact"]
 
