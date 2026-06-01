@@ -38,4 +38,4 @@ class SceneManager:
     def switch_scn(self, given_scn_name: str) -> None:
         """ switch current scene (without storing previous scene) """
         self.curr_scene = self._scenes[given_scn_name]
-        self.curr_scene.on_switch()
+        self.curr_scene.on_restart()

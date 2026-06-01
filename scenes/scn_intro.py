@@ -1,16 +1,11 @@
 """ intro has a title and buttons leading to other scenes """
 
 import pygame
+from .scene_manager import Scene
 import assets.aesthetic_vals as aes
 from assets.aes_objs import heading_font, subtext_font
-from .scene_manager import Scene
 from utils.button_logic import Buttons
 from utils.coord_calc import *
-
-# placeholder code for scene switching
-from random import randint
-blob = pygame.Surface((10,10))
-blob.fill((200, 15, 0))
 
 b = Buttons() # inst
 
@@ -43,7 +38,7 @@ class IntroScene(Scene):
         )
     
     def bg_reset(self):
-        """ fill bg with primary col """
+        """ reset bg and its content """
         self.bg.fill(aes.colours["60%"]) # erase any content already blit
 
         # text
@@ -75,5 +70,4 @@ class IntroScene(Scene):
         if gvn_event.type == pygame.MOUSEBUTTONDOWN:
             # TODO: modify cursor state
             for i in b.detect_clicks(pygame.mouse.get_pos()):
-                self.bg.blit(blob, (randint(0, self.screen_w), randint(0, self.screen_h)))
-                # placeholder for self.sm.switch_scn(i)
+                self.sm.switch_scn(i)

@@ -5,6 +5,9 @@ import utils.coord_calc as cc
 
 from scenes.scene_manager import SceneManager
 from scenes.scn_intro import IntroScene
+from scenes.scn_note_write import WriteNoteScene
+from scenes.scn_note_read import ReadNoteScene
+from scenes.scn_settings import SettingsScene
 
 # initialization of objs
 pygame.init()
@@ -17,6 +20,9 @@ pygame.display.set_caption(aes.TITLE)
 # managing scns
 sm = SceneManager(screen, IntroScene)
 sm.curr_scene.on_restart() # update once before loop
+sm.add_scn(WriteNoteScene)
+sm.add_scn(ReadNoteScene)
+sm.add_scn(SettingsScene)
 
 # basic
 clock = pygame.time.Clock()
